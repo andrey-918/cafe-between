@@ -30,14 +30,14 @@ function App() {
           {isAuthenticated && <NotificationPanel />}
           <main>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/menu" element={<Menu />} />
-              <Route path="/menu/:id" element={<MenuItemDetail />} />
-              <Route path="/news" element={<News />} />
-              <Route path="/news/:id" element={<NewsItemDetail />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/admin/menu" element={isAuthenticated ? <AdminMenu /> : <Navigate to="/login" replace />} />
-              <Route path="/admin/news" element={isAuthenticated ? <AdminNews /> : <Navigate to="/login" replace />} />
+              <Route path="/cafe/" element={<Home />} />
+              <Route path="/cafe/menu" element={<Menu />} />
+              <Route path="/cafe/menu/:id" element={<MenuItemDetail />} />
+              <Route path="/cafe/news" element={<News />} />
+              <Route path="/cafe/news/:id" element={<NewsItemDetail />} />
+              <Route path="/cafe/login" element={<Login />} />
+              <Route path="/cafe/admin/menu" element={isAuthenticated ? <AdminMenu /> : <Navigate to="/cafe/login" replace />} />
+              <Route path="/cafe/admin/news" element={isAuthenticated ? <AdminNews /> : <Navigate to="/cafe/login" replace />} />
               <Route path="*" element={<Home />} />
             </Routes>
           </main>
