@@ -44,7 +44,9 @@ services:
     volumes:
       - uploads_data:/root/uploads
     networks:
-      - cafe-between-network
+      cafe-between-network:
+        aliases:
+          - cafe-backend
 
   frontend:
     build:

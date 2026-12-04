@@ -58,7 +58,6 @@ func main() {
 	r.HandleFunc("/cafe/api/login", handlers.LoginHandler).Methods("POST", "OPTIONS")
 	r.HandleFunc("/cafe/api/logout", handlers.LogoutHandler).Methods("POST", "OPTIONS")
 
-	// Serve static files from uploads directory
 	r.PathPrefix("/cafe/uploads/").Handler(http.StripPrefix("/cafe/uploads/", http.FileServer(http.Dir("/root/uploads/"))))
 
 	adminRouter := r.PathPrefix("/cafe/api/admin").Subrouter()
