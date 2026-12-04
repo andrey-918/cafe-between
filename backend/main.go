@@ -59,21 +59,21 @@ func main() {
 	r.HandleFunc("/cafe/api/logout", handlers.LogoutHandler).Methods("POST", "OPTIONS")
 
 	// Serve static files from uploads directory
-	r.PathPrefix("/cafe/uploads/").Handler(http.StripPrefix("/cafe/uploads/", http.FileServer(http.Dir("/cafe/root/uploads/"))))
+	r.PathPrefix("/cafe/uploads/").Handler(http.StripPrefix("/cafe/uploads/", http.FileServer(http.Dir("/root/uploads/"))))
 
 	adminRouter := r.PathPrefix("/cafe/api/admin").Subrouter()
 	adminRouter.Use(handlers.JWTMiddleware)
-	adminRouter.HandleFunc("/cafe/menu", handlers.GetMenuHandler).Methods("GET", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/menu", handlers.CreateMenuItemHandler).Methods("POST", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/menu/{id}", handlers.UpdateMenuHandler).Methods("PUT", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/menu/{id}", handlers.DelMenuItemHandler).Methods("DELETE", "OPTIONS")
+	adminRouter.HandleFunc("/menu", handlers.GetMenuHandler).Methods("GET", "OPTIONS")
+	adminRouter.HandleFunc("/menu", handlers.CreateMenuItemHandler).Methods("POST", "OPTIONS")
+	adminRouter.HandleFunc("/menu/{id}", handlers.UpdateMenuHandler).Methods("PUT", "OPTIONS")
+	adminRouter.HandleFunc("/menu/{id}", handlers.DelMenuItemHandler).Methods("DELETE", "OPTIONS")
 
-	adminRouter.HandleFunc("/cafe/news", handlers.GetNewsHandler).Methods("GET", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/news", handlers.CreateNewsHandler).Methods("POST", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/news/{id}", handlers.UpdateNewsHandler).Methods("PUT", "OPTIONS")
-	adminRouter.HandleFunc("/cafe/news/{id}", handlers.DelNewsHandler).Methods("DELETE", "OPTIONS")
+	adminRouter.HandleFunc("/news", handlers.GetNewsHandler).Methods("GET", "OPTIONS")
+	adminRouter.HandleFunc("/news", handlers.CreateNewsHandler).Methods("POST", "OPTIONS")
+	adminRouter.HandleFunc("/news/{id}", handlers.UpdateNewsHandler).Methods("PUT", "OPTIONS")
+	adminRouter.HandleFunc("/news/{id}", handlers.DelNewsHandler).Methods("DELETE", "OPTIONS")
 
-	adminRouter.HandleFunc("/cafe/menu-categories/{id}", handlers.DeleteMenuCategoryHandler).Methods("DELETE", "OPTIONS")
+	adminRouter.HandleFunc("/menu-categories/{id}", handlers.DeleteMenuCategoryHandler).Methods("DELETE", "OPTIONS")
 
 	log.Printf("Server started at :%s", port)
 	if err := http.ListenAndServe(":"+port, r); err != nil {

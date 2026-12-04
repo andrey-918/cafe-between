@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { NewsItem } from '../types';
-import { fetchNews } from '../api';
+import { fetchNews, getImageUrl } from '../api';
 
 import '../style/news.css';
 
@@ -96,16 +96,6 @@ const News = () => {
       {error && <p>{error}</p>}
       <div className="section-grid">
         {news.map((item) => {
-          const getImageSrc = (img: string | File) => {
-            if (typeof img === 'string') {
-              if (img.startsWith('/uploads/')) {
-                return `${window.location.protocol}//${window.location.host}${img}`;
-              }
-              return img;
-            }
-            return URL.createObjectURL(img);
-          };
-
           return (
             <Link
               key={item.id}
@@ -116,7 +106,12 @@ const News = () => {
               <article className="news-item-card fade-in">
                 {item.imageURLs && item.imageURLs.length > 0 && (
                   <div className="news-item-image">
-                    <img src={getImageSrc(item.imageURLs[0])} alt={item.title} />
+                    <img
+                      src={typeof item.imageURLs[0] === 'string'
+                        ? getImageUrl(item.imageURLs[0])
+                        : URL.createObjectURL(item.imageURLs[0])}
+                      alt={item.title}
+                    />
                   </div>
                 )}
                 <div className="news-item-content">

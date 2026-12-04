@@ -1,15 +1,33 @@
 import type { MenuItem, NewsItem, MenuCategory } from './types';
 
-const API_BASE_URL = `${window.location.protocol}//${window.location.host}/cafe/api`;
+const API_BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL}api`;
+const UPLOADS_BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL}uploads/`;
+
+const getStoredImagePath = (url: string): string => {
+  const localPath = url.startsWith(window.location.origin)
+    ? url.slice(window.location.origin.length)
+    : url;
+
+  if (localPath.startsWith(`${import.meta.env.BASE_URL}uploads/`) || localPath.startsWith('/uploads/')) {
+    return localPath;
+  }
+  return url;
+};
 
 export const getImageUrl = (imagePath: string): string => {
   if (imagePath.startsWith('http')) {
-    return imagePath;
+    const url = new URL(imagePath);
+    if (url.origin !== window.location.origin) {
+      return imagePath;
+    }
+    if (url.pathname.startsWith(`${import.meta.env.BASE_URL}uploads/`)) {
+      return imagePath;
+    }
+    imagePath = url.pathname;
   }
-  if (imagePath.startsWith('/uploads/')) {
-    return `${window.location.protocol}//${window.location.host}${imagePath}`;
-  }
-  return `${window.location.protocol}//${window.location.host}/uploads/${imagePath}`;
+
+  const filename = imagePath.replace(/^\/?(?:cafe\/)?uploads\//, '');
+  return `${UPLOADS_BASE_URL}${filename}`;
 };
 
 const getAuthHeaders = (): Record<string, string> => {
@@ -76,18 +94,9 @@ export const updateMenuItem = async (id: number, item: Omit<MenuItem, 'id' | 'cr
   formData.append('calories', (item.calories || 0).toString());
   formData.append('description', item.description || '');
   formData.append('category', item.category);
-  const existingImages = item.imageURLs.filter(url => typeof url === 'string').map(url => {
-    if (url.startsWith('http')) {
-      const base = `${window.location.protocol}//${window.location.host}/uploads/`;
-      if (url.startsWith(base)) {
-        return url.replace(base, '/uploads/');
-      } else {
-        return url; // external URL, keep as is
-      }
-    } else {
-      return url;
-    }
-  }) as string[];
+  const existingImages = item.imageURLs
+    .filter((url): url is string => typeof url === 'string')
+    .map(getStoredImagePath);
   formData.append('existingImages', JSON.stringify(existingImages));
   item.imageURLs.forEach((file) => {
     if (file instanceof File) {
@@ -160,18 +169,9 @@ export const updateNewsItem = async (id: number, item: Omit<NewsItem, 'id' | 'cr
   formData.append('preview', item.preview || '');
   formData.append('description', item.description || '');
   formData.append('postedAt', item.postedAt);
-  const existingImages = item.imageURLs.filter(url => typeof url === 'string').map(url => {
-    if (url.startsWith('http')) {
-      const base = `${window.location.protocol}//${window.location.host}/uploads/`;
-      if (url.startsWith(base)) {
-        return url.replace(base, '');
-      } else {
-        return url; // external URL, keep as is
-      }
-    } else {
-      return url;
-    }
-  }) as string[];
+  const existingImages = item.imageURLs
+    .filter((url): url is string => typeof url === 'string')
+    .map(getStoredImagePath);
   formData.append('existingImages', JSON.stringify(existingImages));
   item.imageURLs.forEach((file) => {
     if (file instanceof File) {
