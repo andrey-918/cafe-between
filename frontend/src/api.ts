@@ -1,6 +1,6 @@
 import type { MenuItem, NewsItem, MenuCategory } from './types';
 
-const API_BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL}api`;
+export const API_BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL}api`;
 const UPLOADS_BASE_URL = `${window.location.origin}${import.meta.env.BASE_URL}uploads/`;
 
 const getStoredImagePath = (url: string): string => {
@@ -17,10 +17,7 @@ const getStoredImagePath = (url: string): string => {
 export const getImageUrl = (imagePath: string): string => {
   if (imagePath.startsWith('http')) {
     const url = new URL(imagePath);
-    if (url.origin !== window.location.origin) {
-      return imagePath;
-    }
-    if (url.pathname.startsWith(`${import.meta.env.BASE_URL}uploads/`)) {
+    if (url.origin !== window.location.origin || !url.pathname.startsWith('/uploads/')) {
       return imagePath;
     }
     imagePath = url.pathname;
